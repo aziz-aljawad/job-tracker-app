@@ -1,0 +1,4 @@
+.env
+secrets.toml
+data/
+job_portals_data/
