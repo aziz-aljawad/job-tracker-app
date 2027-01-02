@@ -8,11 +8,12 @@ load_dotenv()
 
 job_statuses = ["Applied", "Interviewing", "Rejected","Offer"]
 
-JOBS_COLUMNS = ['id','company_name','job_title','applied_date','application_status','job_url']
+JOBS_COLUMNS = ['id','company_name','job_title','application_status','applied_date','job_url']
 RAW_NAUKRIGULF_COLUMNS = ['companyName', 'createdTs', 'description', 'id', 'image',
        'jobHighlights', 'location', 'naukrigulfUrl', 'title',
        'experience.maximum', 'experience.minimum']
-       
+CLEANED_NAUKRIGULF_COLUMNS  = [ 'job_title','company_name', 'created_datetime', 'description', 'job_highlights',
+       'location', 'job_url',  'required_experience']     
 def init_df():
     empty_df = pd.DataFrame(columns=JOBS_COLUMNS)
     return empty_df
@@ -27,7 +28,8 @@ def create_new_job_tracker_df_with_application(job_application):
 
 # Add a new row to existing  DF
 def add_new_job_application(job_tracker_df,job_application):
-    new_application =pd.DataFrame([job_application])
+    
+    new_application = pd.DataFrame([job_application])
     updated_job_tracker = pd.concat([job_tracker_df,new_application])
     return updated_job_tracker
 
@@ -49,10 +51,12 @@ def filter_job_tracker_by_status(job_tracker_df,application_status):
 def get_job_weekly_frequecy(jobs_df,application_status="default"):
     jobs_df["applied_date"] = pd.to_datetime(jobs_df["applied_date"] )
     if application_status == "default":
-        return jobs_df.resample('W',on="applied_date")["id"].count()
+        jobs_df=jobs_df.rename(columns={"id":"jobs_count"})
+        return jobs_df.resample('W',on="applied_date")["jobs_count"].count()
     else:
-        jobs_df= jobs_df[jobs_df["application_status"] == application_status]
-        return jobs_df.resample('W',on="applied_date")["id"].count()
+        jobs_df = jobs_df[jobs_df["application_status"] == application_status]
+        jobs_df = jobs_df.rename(columns={"id":"jobs_count"})
+        return jobs_df.resample('W',on="applied_date")["jobs_count"].count()
 
 # get Naukrigulf Portal Raw DF from API
 def get_Naukrigulf_portal_raw_df(query,location):
@@ -77,9 +81,9 @@ def get_Naukrigulf_portal_raw_df(query,location):
     # Add requests_monthly_limit to raw df
     naukrigulf_job_df_raw['requests_remaining'] = requests_remaining
     naukrigulf_job_df_raw['requests_monthly_limit'] = requests_monthly_limit
-
-    all_required_columns_available = all( col in RAW_NAUKRIGULF_COLUMNS for col in naukrigulf_job_df_raw.columns)
-    if not all_required_columns_available:
+    required_columns = set(RAW_NAUKRIGULF_COLUMNS) - {'id'}
+    are_required_columns_part_of_df = required_columns.issubset(naukrigulf_job_df_raw.columns)
+    if not are_required_columns_part_of_df:
         raise ValueError(f'No data found matching your search.')
     return naukrigulf_job_df_raw
 def get_clean_naukrigulf_df(raw_df):

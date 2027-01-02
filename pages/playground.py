@@ -3,34 +3,53 @@ import pandas as pd
 import job_helpers as jh
 import ui_helpers as uh
 
-import pandas as pd
-import streamlit as st
+# In here , the rules are simple, you write any code you want 
+# to test and run it in the playground. You can also use the helper functions from job_helpers.py and ui_helpers.py
 
-ng_df =pd.read_csv("job_portals_data/naukri_gulf_data.csv")
+# TODO: Use this code to order the columns in the dataframe.
 
+# df = pd.DataFrame({
+#     "ID": [101, 102, 103],
+#     "Name": ["Alice", "Bob", "Charlie"],
+#     "Role": ["Admin", "User", "Editor"],
+#     "Salary": [90000, 75000, 80000]
+# })
 
-# 1. Enable single-row selection on the dataframe
-portal_jobs = st.dataframe(
-    ng_df,
-    on_select="rerun",
-    selection_mode="single-row",
-    hide_index=True,
-)
+# Display 'Name' first, then 'Role', then 'ID' (hiding 'Salary')
+# st.dataframe(
+#     df,
+#     column_order=["Salary", "Name", "Role", "ID"],
+#     hide_index=True
+# )
 
-# 2. Check if a row is selected and extract its index
-selected_rows = portal_jobs.selection.rows
+log_interview_details_tab,update_interview_status_tab,interview_dashboard_tab=st.tabs(['Log Interview Details','Update Interview Status','Interview Dashboard'])
 
-if selected_rows:
-    row_idx = selected_rows[0]
-    selected_record = ng_df.iloc[row_idx]
-    st.text(
-        f""" 
-        Job Title: {selected_record['title']}
-        Company Name: {selected_record['companyName']}
-        Location: {selected_record['location']}
-        Description:
-        {selected_record['description']}
-    """
-    )
-else:
-    st.text("Click a row above to view details.")
+with log_interview_details_tab:
+    st.write('Log Interview Tab')
+    with st.form('log_interviews',clear_on_submit=True,enter_to_submit=False):
+        job_title = st.text_input("Job Title:",required=True)
+        company_name = st.text_input("Company Name: ",required=True)
+        company_website_link =st.text_input("Company Website Link:")
+        contact_name = st.text_input("Contact Person Name:" ,required=True)
+        contact_email = st.text_input("Contact Person Email:", required=False)
+        intreview_type = st.selectbox("Interview Type:",options=["In-person","Online"],required=True)
+        interview_schedule = st.datetime_input("Upcoming Interview Schedule:",value="now",required=False)
+        interviw_status =st.selectbox("Interview Status",options=["First Interview",
+                                                                  "Second Interview",
+                                                                  "Pending Schedule",
+                                                                  "In Review",
+                                                                  "Rejected"],required=True)
+        google_maps_link =st.text_input("Google Maps link:",required=False)
+        interview_link = st.text_input("Online Interview link:",required=False,type="url")
+        Other_links1 =st.text_input("Other Links 1",type="url",required=False)
+        Other_links2 =st.text_input("Other Links 2",type="url",required=False)
+        Other_links3 =st.text_input("Other Links 3",type="url",required=False)
+        submitted =st.form_submit_button()
+    if submitted:
+        st.write("Form is submitted.")
+
+with update_interview_status_tab:
+    st.write('Update Interview')
+with interview_dashboard_tab:
+    st.write('Interview Dashboard')
+

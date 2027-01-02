@@ -11,10 +11,10 @@ page = st.navigation(
         st.Page("pages/playground.py", title="Playground", icon="🎮")
     ],
     position='sidebar',
-    expanded=True,
+    expanded=False,
 )
 st.set_page_config(
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 page.run()

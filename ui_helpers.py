@@ -1,6 +1,10 @@
+import uuid
+
 import streamlit as st
 import job_helpers as jh
 import time
+import pandas as pd
+import datetime
 @st.fragment
 def show_succes_message(message:str,duration:int):
     message_area = st.empty()
@@ -48,3 +52,34 @@ job_tracker_column_configs = {
 def show_page_head(title:str,icon:str)->None:
     st.title('Job Applications Tracker')
     st.subheader(title, divider=True ,icon=icon)
+
+@st.fragment
+def selectable_table(data: pd.DataFrame):
+    event = st.dataframe(
+        data,
+        on_select="rerun",
+        selection_mode="single-row",
+        hide_index=True,
+    )
+
+    if event.selection.rows:
+        row = data.iloc[event.selection.rows[0]]
+        st.markdown(f"### Details for {row['job_title']}")
+        row_text = "\n".join(f"{col}: {val}" for col, val in row.items())
+        st.text(row_text)
+        if st.button("Add to Tracker"):
+            if 'df' not in st.session_state:
+                st.session_state['df']= jh.init_df()
+            st.text(row)
+            # st.session_state.df = jh.add_job_to_tracker(st.session_state.df, row)
+            job_dict = dict(
+                            id=uuid.uuid4(),
+                            job_title=row['job_title'],
+                            company_name=row['company_name'],
+                            applied_date=datetime.datetime.now(),
+                            application_status='applied',
+                            job_url=row['job_url'])
+            st.session_state.df = jh.add_new_job_application(st.session_state.df, job_dict)
+            show_succes_message("Job has been added to the tracker successfully!",3)
+    else:
+        st.text("Click a row above to view its details.")
